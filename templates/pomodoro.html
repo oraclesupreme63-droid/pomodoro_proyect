@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Focus Room{% endblock %}
+
+{% block content %}
+<div id="focus-container" class="row justify-content-center transition-all">
+    <div class="col-md-9 text-center">
+
+        <div class="card text-white mb-4 shadow-lg border-0"
+             style="background: linear-gradient(135deg, #121212, #1e1e1e); overflow: hidden; min-height: 400px;">
+
+            <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+                        background: radial-gradient(circle, rgba(13,202,240,0.05) 0%, rgba(0,0,0,0) 60%);
+                        pointer-events: none;"></div>
+
+            <div class="card-body p-5 d-flex flex-column justify-content-center align-items-center">
+
+                {% if sesion_activa %}
+
+                <div class="mb-4">
+                        <span class="badge rounded-pill px-3 py-2 fs-6 shadow-sm
+                            {% if sesion_activa.modo == 'work' %}bg-primary text-white animate-pulse
+                            {% else %}bg-success text-white{% endif %}">
+                            {% if sesion_activa.modo == 'work' %}🔥 MODO ENFOQUE ACTIVO{% else %}☕ TIEMPO DE DESCANSO{% endif %}
+                        </span>
+                </div>
+
+                {% if frase_dia %}
+                <div class="mb-5 position-relative z-1">
+                    <h2 class="display-6 fw-bold fst-italic text-light"
+                        style="text-shadow: 0 0 20px rgba(255,255,255,0.2);">
+                        “{{ frase_dia.texto }}”
+                    </h2>
+                    <p class="text-muted mt-2">— {{ frase_dia.autor }}</p>
+                </div>
+                {% endif %}
+
+                {% if sesion_activa.actividad_titulo %}
+                <div class="mb-5 p-3 border border-secondary rounded bg-black bg-opacity-25" style="min-width: 300px;">
+                    <small class="text-uppercase text-secondary fw-bold d-block mb-1">Trabajando en:</small>
+                    <span class="fs-4 text-info fw-bold">{{ sesion_activa.actividad_titulo }}</span>
+                </div>
+                {% endif %}
+
+                <p class="text-muted small mb-4">
+                    <span class="spinner-grow spinner-grow-sm text-danger align-middle me-1"></span>
+                    El temporizador está corriendo en la esquina ↘️
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 z-1">
+                    <a href="{{ url_for('pomodoro.stop', id_sesion=sesion_activa.id_sesion, exito=1) }}"
+                       class="btn btn-lg btn-success rounded-pill px-5 shadow fw-bold scale-hover">
+                        ✅ Terminar Tarea
+                    </a>
+                    <a href="{{ url_for('pomodoro.stop', id_sesion=sesion_activa.id_sesion, exito=0) }}"
+                       class="btn btn-lg btn-outline-danger rounded-circle p-3"
+                       title="Cancelar"
+                       onclick="return confirm('¿Seguro que quieres rendirte?')">
+                        ❌
+                    </a>
+                </div>
+
+                {% else %}
+
+                <h1 class="fw-bold mb-2 text-white">Centro de Comando</h1>
+                <p class="text-muted mb-5">Configura tu sesión para entrar en la zona.</p>
+
+                <form action="{{ url_for('pomodoro.start') }}" method="POST" class="w-100" style="max-width: 500px;">
+
+                    <div class="btn-group w-100 mb-4" role="group">
+                        <input type="radio" class="btn-check" name="modo" id="mode1" value="pomodoro" checked>
+                        <label class="btn btn-outline-secondary py-3" for="mode1">🍅 25m</label>
+
+                        <input type="radio" class="btn-check" name="modo" id="mode2" value="shortBreak">
+                        <label class="btn btn-outline-secondary py-3" for="mode2">☕ 5m</label>
+
+                        <input type="radio" class="btn-check" name="modo" id="mode3" value="longBreak">
+                        <label class="btn btn-outline-secondary py-3" for="mode3">💤 15m</label>
+
+                        <input type="radio" class="btn-check" name="modo" id="mode4" value="feria">
+                        <label class="btn btn-outline-warning py-3 fw-bold" for="mode4">🎡 Demo</label>
+                    </div>
+
+                    <div class="mb-4">
+                        <select name="id_actividad"
+                                class="form-select form-select-lg bg-dark text-white border-secondary text-center">
+                            <option value="">-- Seleccionar Objetivo (Opcional) --</option>
+                            {% for a in actividades %}
+                            <option value="{{ a.id_actividad }}">{{ a.titulo }} ({{ a.proyecto_nombre }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg w-100 rounded-pill py-3 fw-bold shadow-lg scale-hover position-relative overflow-hidden">
+                        <span class="position-relative z-1">🚀 INICIAR SESIÓN</span>
+                    </button>
+
+                    {% if frase_dia %}
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">"{{ frase_dia.texto }}"</small> <br>
+                        <button type="submit" formaction="{{ url_for('frase.cambiar_frase') }}"
+                                class="btn btn-link btn-sm text-secondary text-decoration-none p-0 mt-1">
+                            🔄 Nueva inspiración
+                        </button>
+                    </div>
+                    {% endif %}
+
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="card-footer bg-black bg-opacity-50 border-top border-secondary py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                            <span class="text-muted small me-2 fw-bold text-uppercase">Ambiente:</span>
+
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill sound-btn"
+                                    onclick="selectTrack('vtRRTn_HkwQ', 'youtube', this)">🤵 Alfred
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill sound-btn"
+                                    onclick="selectTrack('kVdz55L5TkE', 'youtube', this)">🌌 Focus
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill sound-btn"
+                                    onclick="selectTrack('R85x8nQd2zY', 'youtube', this)">🎷 Jazz
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill sound-btn"
+                                    onclick="selectTrack('none', 'brown', this)">🔇 Ruido
+                            </button>
+
+                            <div class="vr bg-secondary mx-2"></div>
+                            <button id="btn-zen" class="btn btn-outline-info btn-sm rounded-pill" onclick="toggleZen()">
+                                🧘 Zen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="zen-hide mt-4">
+            {% if sesiones %}
+            <h6 class="text-start text-muted text-uppercase small fw-bold mb-3">Tu progreso hoy</h6>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle rounded overflow-hidden shadow-sm">
+                    <tbody>
+                    {% for s in sesiones %}
+                    <tr>
+                        <td class="text-muted small" style="width: 80px;">{{ s.inicio_ts.strftime('%H:%M') }}</td>
+                        <td>
+                            {% if s.modo == 'work' %}<span class="text-info">🍅 Focus</span>{% else %}☕ Break{% endif %}
+                        </td>
+                        <td>{{ s.actividad_titulo if s.actividad_titulo else '—' }}</td>
+                        <td class="text-end">
+                            <span class="badge {{ 'bg-success' if s.exito else 'bg-secondary' }}">
+                                {{ 'OK' if s.exito else 'X' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Animación de pulso para el badge de estado */
+    @keyframes pulse-blue {
+        0% { box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(13, 110, 253, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(13, 110, 253, 0); }
+    }
+    .animate-pulse { animation: pulse-blue 2s infinite; }
+    .scale-hover:hover { transform: scale(1.02); transition: transform 0.2s; }
+</style>
+
+<script>
+    // Funciones de control (llaman a base.html)
+    function selectTrack(id, type, btn) {
+        if (btn.classList.contains('active')) {
+            window.stopGlobalMusic(true);
+            btn.classList.remove('active', 'btn-light');
+            btn.classList.add('btn-outline-secondary');
+        } else {
+            window.playGlobalMusic(id, type);
+            document.querySelectorAll('.sound-btn').forEach(b => {
+                b.classList.remove('active', 'btn-light');
+                b.classList.add('btn-outline-secondary');
+            });
+            btn.classList.remove('btn-outline-secondary');
+            btn.classList.add('active', 'btn-light');
+        }
+    }
+    function toggleZen() {
+        if (typeof toggleZenGlobal === 'function') toggleZenGlobal();
+        const btn = document.getElementById('btn-zen');
+        if (document.body.classList.contains('zen-mode')) {
+            btn.textContent = "Salir"; btn.classList.replace('btn-outline-info', 'btn-danger');
+        } else {
+            btn.textContent = "🧘 Zen"; btn.classList.replace('btn-danger', 'btn-outline-info');
+        }
+    }
+    // Marcar botón activo al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        const playingId = localStorage.getItem('global_audio_id');
+        const playingType = localStorage.getItem('global_audio_type');
+        if(playingId || playingType === 'brown') {
+            let selector = playingType === 'brown' ? "button[onclick*='brown']" : "button[onclick*='" + playingId + "']";
+            const activeBtn = document.querySelector(selector);
+            if(activeBtn) { activeBtn.classList.remove('btn-outline-secondary'); activeBtn.classList.add('active', 'btn-light'); }
+        }
+    });
+</script>
+{% endblock %}

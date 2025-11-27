@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Actividades{% endblock %}
+{% block content %}
+
+<h2>{{ proyecto.nombre }} – Actividades</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="{{ url_for('proyecto.lista_proyectos') }}" class="btn btn-secondary">
+        ← Volver a proyectos
+    </a>
+    <a href="{{ url_for('actividad.nueva_actividad', id_proyecto=proyecto.id_proyecto) }}"
+       class="btn btn-primary">
+        + Nueva actividad
+    </a>
+</div>
+
+<hr>
+
+{% if actividades %}
+<table class="table table-dark table-striped mt-4">
+    <thead>
+    <tr>
+        <th>Título</th>
+        <th>Estado</th>
+        <th>Prioridad</th>
+        <th>Estimados</th>
+        <th>Acciones</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for a in actividades %}
+    <tr>
+        <td>{{ a.titulo }}</td>
+
+        <td>
+            <span class="badge
+                {% if a.estado == 'hecha' %}bg-success
+                {% elif a.estado == 'en_progreso' %}bg-primary
+                {% elif a.estado == 'bloqueada' %}bg-danger
+                {% elif a.estado == 'cancelada' %}bg-secondary
+                {% else %}bg-warning{% endif %}">
+                {{ a.estado|replace('_', ' ')|title }}
+            </span>
+        </td>
+
+        <td>
+             <span class="badge
+                {% if a.prioridad == 'alta' %}bg-danger
+                {% elif a.prioridad == 'media' %}bg-warning text-dark
+                {% else %}bg-secondary{% endif %}">
+                {{ a.prioridad|title }}
+            </span>
+        </td>
+
+        <td>{{ a.estimado_pomodoros }}</td>
+
+        <td>
+            <a href="{{ url_for('actividad.ver_actividad', id_actividad=a.id_actividad) }}"
+               class="btn btn-sm btn-info">Ver Detalle</a>
+
+            <a href="{{ url_for('actividad.editar_actividad', id_actividad=a.id_actividad) }}"
+               class="btn btn-sm btn-warning">Editar</a>
+
+            <div class="btn-group ms-1">
+                <a href="{{ url_for('actividad.estado_actividad', id_actividad=a.id_actividad, estado='pendiente') }}"
+                   class="btn btn-sm btn-outline-light">Pend</a>
+
+                <a href="{{ url_for('actividad.estado_actividad', id_actividad=a.id_actividad, estado='en_progreso') }}"
+                   class="btn btn-sm btn-outline-info">Prog</a>
+
+                <a href="{{ url_for('actividad.estado_actividad', id_actividad=a.id_actividad, estado='hecha') }}"
+                   class="btn btn-sm btn-outline-success">Hecha</a>
+
+                <a href="{{ url_for('actividad.estado_actividad', id_actividad=a.id_actividad, estado='cancelada') }}"
+                   class="btn btn-sm btn-outline-danger">X</a>
+            </div>
+
+            <a href="{{ url_for('actividad.borrar_actividad', id_actividad=a.id_actividad) }}"
+               class="btn btn-sm btn-outline-danger ms-1"
+               onclick="return confirm('¿Seguro que deseas archivar esta actividad?')">
+                Archivar
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">No hay actividades para este proyecto.</div>
+{% endif %}
+
+{% endblock %}

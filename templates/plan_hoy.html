@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Plan del Día{% endblock %}
+
+{% block content %}
+<h2>Plan del día</h2>
+
+<hr>
+
+<!-- ACTIVIDADES DEL PLAN -->
+<h4>Mis actividades hoy</h4>
+
+{% if actividades_plan %}
+<table class="table table-dark table-striped">
+    <thead>
+    <tr>
+        <th>Actividad</th>
+        <th>Prioridad</th>
+        <th>Orden</th>
+        <th>Acciones</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    {% for a in actividades_plan %}
+    <tr>
+        <td>{{ a.titulo }}</td>
+        <td>{{ a.prioridad }}</td>
+        <td>
+            <form method="post" action="{{ url_for('plan.cambiar_orden') }}" class="d-flex">
+                <input type="hidden" name="id_plan" value="{{ plan.id_plan }}">
+                <input type="hidden" name="id_actividad" value="{{ a.id_actividad }}">
+                <input type="number" name="orden" value="{{ a.orden }}" min="1"
+                       class="form-control form-control-sm" style="width: 70px;">
+                <button class="btn btn-sm btn-outline-light ms-2">OK</button>
+            </form>
+        </td>
+
+        <td>
+            <a href="{{ url_for('plan.eliminar', id_plan=plan.id_plan, id_actividad=a.id_actividad) }}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('¿Eliminar esta actividad del plan?')">Eliminar</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">Aún no tienes actividades en tu plan.</p>
+{% endif %}
+
+<hr>
+
+<!-- ACTIVIDADES DISPONIBLES -->
+<h4>Agregar actividad al plan</h4>
+
+<form method="post" action="{{ url_for('plan.plan_agregar') }}" class="row mt-3">
+    <input type="hidden" name="id_plan" value="{{ plan.id_plan }}">
+
+    <div class="col-md-6">
+        <select name="id_actividad" class="form-select" required>
+            <option value="">-- Seleccionar actividad --</option>
+            {% for a in disponibles %}
+            <option value="{{ a.id_actividad }}">
+                {{ a.titulo }} ({{ a.prioridad }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <input type="number" name="orden" min="1" value="1" class="form-control" required>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Agregar</button>
+    </div>
+</form>
+
+{% endblock %}

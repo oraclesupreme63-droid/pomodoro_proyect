@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}
+{% if modo == "nuevo" %}
+Nueva Actividad
+{% else %}
+Editar Actividad
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-3">
+        {% if modo == "nuevo" %}
+        Nueva Actividad – {{ proyecto.nombre }}
+        {% else %}
+        Editar Actividad: {{ actividad.titulo }}
+        {% endif %}
+    </h2>
+
+    <form method="POST"
+          action="{% if modo == 'nuevo' %}
+                     {{ url_for('actividad.nueva_actividad', id_proyecto=proyecto.id_proyecto) }}
+                   {% else %}
+                     {{ url_for('actividad.editar_actividad', id_actividad=actividad.id_actividad) }}
+                   {% endif %}">
+
+        <div class="card shadow bg-dark text-white border-secondary">
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Título de la actividad</label>
+                    <input type="text" class="form-control"
+                           name="titulo"
+                           value="{{ actividad.titulo if actividad else '' }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción (opcional)</label>
+                    <textarea class="form-control" name="descripcion" rows="3">{{ actividad.descripcion if actividad else '' }}</textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Prioridad</label>
+                        <select name="prioridad" class="form-select">
+                            <option value="baja" {% if actividad and actividad.prioridad == 'baja' %}selected{% endif %}>Baja</option>
+                            <option value="media" {% if actividad and actividad.prioridad == 'media' %}selected{% endif %} {% if not actividad %}selected{% endif %}>Media</option>
+                            <option value="alta" {% if actividad and actividad.prioridad == 'alta' %}selected{% endif %}>Alta</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Pomodoros Estimados</label>
+                        <input type="number" class="form-control"
+                               name="estimado_pomodoros"
+                               value="{{ actividad.estimado_pomodoros if actividad else 1 }}"
+                               min="1">
+                    </div>
+                </div>
+
+                {% if modo == 'editar' %}
+                <div class="mb-3">
+                    <label class="form-label">Estado Actual</label>
+                    <select name="estado" class="form-select">
+                        <option value="pendiente"
+                                {% if actividad.estado == 'pendiente' %}selected{% endif %}>Pendiente
+                        </option>
+
+                        <option value="en_progreso"
+                                {% if actividad.estado == 'en_progreso' %}selected{% endif %}>En progreso
+                        </option>
+
+                        <option value="bloqueada"
+                                {% if actividad.estado == 'bloqueada' %}selected{% endif %}>Bloqueada
+                        </option>
+
+                        <option value="hecha"
+                                {% if actividad.estado == 'hecha' %}selected{% endif %}>Hecha
+                        </option>
+
+                        <option value="cancelada"
+                                {% if actividad.estado == 'cancelada' %}selected{% endif %}>Cancelada
+                        </option>
+                    </select>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            {% if modo == "nuevo" %}Crear Actividad{% else %}Guardar Cambios{% endif %}
+        </button>
+
+        <a href="{% if modo == 'nuevo' %}
+                    {{ url_for('actividad.lista_actividades', id_proyecto=proyecto.id_proyecto) }}
+                 {% else %}
+                    {{ url_for('actividad.lista_actividades', id_proyecto=actividad.id_proyecto) }}
+                 {% endif %}"
+           class="btn btn-secondary mt-3 ms-2">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Título -->
+    <h2 class="mb-3">
+        {% if modo == "nuevo" %}
+            Nuevo Proyecto
+        {% else %}
+            Proyecto: {{ proyecto.nombre }}
+        {% endif %}
+    </h2>
+
+    <!-- Botones de acción (solo si el proyecto existe) -->
+    {% if proyecto %}
+    <div class="mb-3">
+        <a href="{{ url_for('proyecto.editar_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+           class="btn btn-warning btn-sm">Editar proyecto</a>
+
+        <a href="{{ url_for('proyecto.eliminar_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+           class="btn btn-danger btn-sm"
+           onclick="return confirm('¿Seguro que deseas archivar/eliminar este proyecto?')">
+           Archivar / Eliminar
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="POST"
+          action="{% if modo == 'nuevo' %}
+                     {{ url_for('proyecto.nuevo_proyecto') }}
+                   {% else %}
+                     {{ url_for('proyecto.editar_proyecto', id_proyecto=proyecto.id_proyecto) }}
+                   {% endif %}">
+
+        <div class="card shadow">
+            <div class="card-body">
+
+                <!-- Nombre -->
+                <div class="mb-3">
+                    <label class="form-label">Nombre del proyecto</label>
+                    <input type="text" class="form-control"
+                           name="nombre"
+                           value="{{ proyecto.nombre if proyecto }}"
+                           required>
+                </div>
+
+                <!-- Descripción -->
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control"
+                              name="descripcion"
+                              rows="4">{{ proyecto.descripcion if proyecto }}</textarea>
+                </div>
+
+                <!-- Estado (solo editar) -->
+                {% if proyecto %}
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="activo"    {% if proyecto.estado == 'activo' %}selected{% endif %}>Activo</option>
+                        <option value="pausado"   {% if proyecto.estado == 'pausado' %}selected{% endif %}>Pausado</option>
+                        <option value="archivado" {% if proyecto.estado == 'archivado' %}selected{% endif %}>Archivado</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            {% if modo == "nuevo" %} Crear Proyecto {% else %} Guardar Cambios {% endif %}
+        </button>
+
+        <a href="{{ url_for('proyecto.lista_proyectos') }}" class="btn btn-secondary mt-3 ms-2">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}
